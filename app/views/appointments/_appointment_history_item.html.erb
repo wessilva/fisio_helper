@@ -1,0 +1,93 @@
+<%# 
+  Partial: Item do histórico de atendimentos
+  
+  CONCEITO: Turbo Frames
+  O turbo_frame_tag cria uma "ilha" na página. Quando um form dentro dele 
+  é submetido, apenas o conteúdo desse frame é atualizado, não a página inteira.
+  Isso dá uma experiência de SPA sem JavaScript custom!
+  
+  DESAFIO: O que acontece se você remover o turbo_frame_tag e clicar no botão?
+%>
+
+<%= turbo_frame_tag dom_id(appointment, :history) do %>
+  <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+    <!-- Info do Atendimento -->
+    <div class="flex-1">
+      <div class="flex items-center space-x-3">
+        <!-- Data -->
+        <div class="flex items-center text-sm text-gray-600">
+          <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <%= appointment.appointment_date&.strftime("%d/%m/%Y") %>
+        </div>
+        
+        <!-- Hora -->
+        <div class="flex items-center text-sm text-gray-600">
+          <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <%= appointment.appointment_date&.strftime("%H:%M") %>
+        </div>
+
+        <!-- Valor -->
+        <div class="flex items-center text-sm font-medium text-gray-800">
+          <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <%= number_to_currency(appointment.price, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badge de Status + Botão de Ação -->
+    <div class="flex items-center space-x-2">
+      <% if appointment.paid? %>
+        <!-- Status: Pago -->
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+          <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          Pago
+        </span>
+        
+        <!-- Botão para desfazer pagamento -->
+        <%= button_to toggle_paid_appointment_path(appointment), 
+            method: :patch,
+            class: "inline-flex items-center px-2 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-50 transition-colors",
+            title: "Marcar como pendente" do %>
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        <% end %>
+      <% else %>
+        <!-- Status: Pendente -->
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+          <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+          </svg>
+          Pendente
+        </span>
+        
+        <!-- Botão para confirmar pagamento -->
+        <%= button_to toggle_paid_appointment_path(appointment), 
+            method: :patch,
+            class: "inline-flex items-center px-2 py-1 text-xs font-medium text-white bg-green-600 rounded hover:bg-green-700 transition-colors",
+            title: "Confirmar pagamento" do %>
+          <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          Recebido
+        <% end %>
+      <% end %>
+
+      <!-- Link para detalhes -->
+      <%= link_to appointment, class: "text-blue-600 hover:text-blue-800", title: "Ver detalhes" do %>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+        </svg>
+      <% end %>
+    </div>
+  </div>
+<% end %>

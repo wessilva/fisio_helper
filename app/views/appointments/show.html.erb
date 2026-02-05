@@ -1,0 +1,28 @@
+<% content_for :title, "Detalhes do Atendimento" %>
+
+<% if notice.present? %>
+  <div class="mb-4 p-4 rounded-lg bg-green-100 text-green-800">
+    <%= notice %>
+  </div>
+<% end %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Detalhes do Atendimento</h1>
+    <%= link_to appointments_path, class: "text-gray-600 hover:text-gray-800 font-medium" do %>
+      ← Voltar
+    <% end %>
+  </div>
+
+  <%= render @appointment %>
+
+  <div class="mt-6 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <%= link_to "Editar", edit_appointment_path(@appointment), class: "px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors" %>
+      <%= link_to "Voltar", appointments_path, class: "px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" %>
+    </div>
+    <%= button_to "Excluir", @appointment, method: :delete, 
+        data: { turbo_confirm: "Tem certeza que deseja excluir este atendimento?" },
+        class: "px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors" %>
+  </div>
+</div>

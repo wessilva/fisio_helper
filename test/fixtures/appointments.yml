@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  client: one
+  appointment_date: 2026-02-05 10:31:39
+  price: 9.99
+  paid: false
+
+two:
+  client: two
+  appointment_date: 2026-02-05 10:31:39
+  price: 9.99
+  paid: false
